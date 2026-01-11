@@ -15,6 +15,7 @@ export default function Dashboard() {
     const [integrations, setIntegrations] = useState<any[]>([])
     const [youtubeDetails, setYoutubeDetails] = useState<{ title?: string, thumb?: string } | null>(null) // NEW state
     const [expandedVideoId, setExpandedVideoId] = useState<string | null>(null)
+    const [verifyDisconnect, setVerifyDisconnect] = useState<string | null>(null) // UI state for delete confirmation
     const [logs, setLogs] = useState<any[]>([])
 
     const router = useRouter()
@@ -173,8 +174,9 @@ export default function Dashboard() {
                 redirectTo: `${window.location.origin}/auth/callback`,
                 queryParams: {
                     access_type: 'offline',
-                    prompt: 'consent select_account', // Forces account selector for multiple channels
-                }
+                    prompt: 'consent select_account',
+                },
+                scopes: 'https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/drive.file'
             }
         })
         if (error) alert(error.message)
@@ -187,11 +189,7 @@ export default function Dashboard() {
         handleConnect(provider);
     }
 
-    const unLinkChannel = async (e: React.MouseEvent, provider: 'google' | 'facebook') => {
-        e.preventDefault();
-        e.stopPropagation();
-
-        if (!window.confirm("Are you sure you want to disconnect this account?")) return;
+    const unLinkChannel = async (provider: 'google' | 'facebook') => {
         if (!selectedChannel) return;
 
         const res = await fetch('/api/integrations', {
@@ -201,6 +199,7 @@ export default function Dashboard() {
         });
 
         if (res.ok) {
+            setVerifyDisconnect(null); // Reset UI
             await fetchData(selectedChannel.id); // Refresh
         } else {
             const err = await res.json();
@@ -258,20 +257,48 @@ export default function Dashboard() {
                                     <div className={`font-semibold ${isConnected('google') ? 'text-green-800' : 'text-gray-700'}`}>
                                         {isConnected('google') ? 'YouTube Connected' : 'YouTube & Drive'}
                                     </div>
-                                    {isConnected('google') && youtubeDetails ? (
-                                        <div className="flex items-center gap-2 mt-1">
-                                            {youtubeDetails.thumb && <img src={youtubeDetails.thumb} alt="Avatar" className="w-6 h-6 rounded-full" />}
-                                            <span className="text-xs font-medium text-gray-600">{youtubeDetails.title}</span>
-                                        </div>
+                                    {isConnected('google') ? (
+                                        youtubeDetails ? (
+                                            <div className="flex items-center gap-2 mt-1">
+                                                {youtubeDetails.thumb && <img src={youtubeDetails.thumb} alt="Avatar" className="w-6 h-6 rounded-full" />}
+                                                <span className="text-xs font-medium text-gray-600">{youtubeDetails.title}</span>
+                                            </div>
+                                        ) : (
+                                            <div className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                                                <Loader size={10} className="animate-spin" /> Fetching details...
+                                            </div>
+                                        )
                                     ) : (
                                         <div className="text-xs text-gray-400">Not connected</div>
                                     )}
                                 </div>
                             </div>
                             {isConnected('google') && (
-                                <button type="button" onClick={(e) => unLinkChannel(e, 'google')} className="text-red-400 hover:text-red-600 p-1" title="Disconnect">
-                                    <X size={16} />
-                                </button>
+                                verifyDisconnect === 'google' ? (
+                                    <div className="flex items-center gap-1">
+                                        <button
+                                            onClick={() => unLinkChannel('google')}
+                                            className="bg-red-600 text-white text-[10px] px-2 py-1 rounded hover:bg-red-700"
+                                        >
+                                            Confirm
+                                        </button>
+                                        <button
+                                            onClick={() => setVerifyDisconnect(null)}
+                                            className="text-gray-500 hover:text-gray-700 p-1"
+                                        >
+                                            <X size={14} />
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={() => setVerifyDisconnect('google')}
+                                        className="text-red-400 hover:text-red-600 p-1"
+                                        title="Disconnect"
+                                    >
+                                        <X size={16} />
+                                    </button>
+                                )
                             )}
                         </div>
 

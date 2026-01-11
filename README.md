@@ -1,36 +1,111 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AutoReel AI 🎬
 
-## Getting Started
+**Status:** Draft / In Development  
+**Version:** 1.0
 
-First, run the development server:
+AutoReel AI is a fully automated, "set-and-forget" SaaS tool designed to revolutionize content distribution. It fetches short-form video content from a designated Google Drive folder, uses AI to analyze and generate viral metadata, processes the video with watermarks, and automatically publishes it to YouTube Shorts and Instagram Reels.
+
+## 🚀 Key Features
+
+*   **Google Drive Integration**: Automatically scans monitored folders for new video content.
+*   **AI-Powered Analysis**: Utilizes **Google Gemini 1.5 Flash** to analyze video visuals and audio, creating viral titles, SEO-optimized descriptions, and engaging captions with hashtags.
+*   **Automated Video Processing**: Adds custom watermarks/logos and handles format compatibility using **FFmpeg** via **Trigger.dev** background jobs.
+*   **Multi-Platform Publishing**: Automatically uploads content to:
+    *   YouTube Shorts
+    *   Instagram Reels
+*   **Dashboard & Analytics**: Track video status, publishing history, and link accounts via a responsive Next.js dashboard.
+
+## 🛠 Tech Stack
+
+*   **Frontend**: [Next.js 15](https://nextjs.org/) (App Router), [TailwindCSS](https://tailwindcss.com/), [Shadcn UI](https://ui.shadcn.com/)
+*   **Backend & API**: Next.js Server Components & API Routes
+*   **Database**: [Supabase](https://supabase.com/) (PostgreSQL)
+*   **Background Jobs**: [Trigger.dev](https://trigger.dev/) (for long-running video processing)
+*   **AI Engine**: Google Gemini 1.5 Flash
+*   **Video Processing**: Fluent-ffmpeg
+*   **Authentication**: OAuth 2.0 (Google, Facebook/Instagram)
+
+## 🏎️ Getting Started
+
+### Prerequisites
+
+Ensure you have the following installed:
+*   [Node.js](https://nodejs.org/) (v18+)
+*   npm, yarn, pnpm, or bun
+
+You will also need:
+*   A **Supabase** project (Database & Storage)
+*   A **Trigger.dev** account (for background jobs)
+*   A **Google Cloud Console** project (for Drive & YouTube APIs)
+*   A **Meta for Developers** app (for Instagram Graph API)
+*   A **Google AI Studio** API Key (for Gemini)
+
+### Installation
+
+1.  Clone the repository:
+    ```bash
+    git clone https://github.com/your-username/autoreel-ai.git
+    cd autoreel-ai
+    ```
+
+2.  Install dependencies:
+    ```bash
+    npm install
+    ```
+
+### Environment Setup
+
+Create a `.env.local` file in the root directory and configure the following variables:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Supabase
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+
+# Google (Drive, YouTube, Auth)
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+GOOGLE_REFRESH_TOKEN=your_refresh_token # For offline access if needed
+
+# Facebook (Instagram)
+FACEBOOK_CLIENT_ID=your_facebook_client_id
+FACEBOOK_CLIENT_SECRET=your_facebook_client_secret
+FACEBOOK_ACCESS_TOKEN=your_access_token
+
+# Trigger.dev (Background Jobs)
+TRIGGER_API_KEY=your_trigger_dev_api_key
+TRIGGER_PROJECT_ID=your_trigger_project_id
+
+# Gemini AI
+GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Running the Application
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1.  **Start the Next.js development server**:
+    ```bash
+    npm run dev
+    ```
+    The app will be available at [http://localhost:3000](http://localhost:3000).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2.  **Start the Trigger.dev CLI** (in a separate terminal):
+    To relay local background jobs:
+    ```bash
+    npx trigger.dev@latest dev
+    ```
 
-## Learn More
+## 🗄️ Database Schema
 
-To learn more about Next.js, take a look at the following resources:
+The project uses two main tables in Supabase:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+*   **`accounts`**: Stores OAuth tokens for connected services (Google Drive, YouTube, Instagram).
+*   **`videos`**: Tracks the lifecycle of each video, including:
+    *   Source attributes (Drive link, file name)
+    *   AI-generated metadata (Title, Description, Caption)
+    *   Processing status (`pending`, `processing`, `published`, `failed`)
+    *   Public URLs for published content
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 📜 License
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This project is licensed under the MIT License.
