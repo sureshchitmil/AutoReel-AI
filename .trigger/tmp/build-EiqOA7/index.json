@@ -1,0 +1,32 @@
+{
+  "configPath": "/Users/suresh/Documents/personal-projects/AutoRee-AI/.trigger/tmp/build-EiqOA7/Documents/personal-projects/AutoRee-AI/trigger.config.mjs",
+  "customConditions": [
+  ],
+  "queues": [
+  ],
+  "runtime": "node",
+  "runtimeVersion": "22.18.0",
+  "tasks": [
+    {
+      "entryPoint": "/Users/suresh/Documents/personal-projects/AutoRee-AI/.trigger/tmp/build-EiqOA7/Documents/personal-projects/AutoRee-AI/jobs/processVideo.mjs",
+      "filePath": "jobs/processVideo.ts",
+      "id": "process-video",
+      "machine": {
+        "preset": "large-1x"
+      },
+      "maxDuration": 300,
+      "retry": {
+        "factor": 2,
+        "maxAttempts": 3,
+        "maxTimeoutInMs": 10000,
+        "minTimeoutInMs": 1000,
+        "randomize": true
+      }
+    }
+  ],
+  "timings": {
+    "jobs/processVideo.ts": 9.303375000000017,
+    "jobs/utils.ts": 205.323042
+  },
+  "workerEntryPoint": "/Users/suresh/Documents/personal-projects/AutoRee-AI/.trigger/tmp/build-EiqOA7/.npm/_npx/f51a09bd0abf5f10/node_modules/trigger.dev/dist/esm/entryPoints/dev-run-worker.mjs"
+}
